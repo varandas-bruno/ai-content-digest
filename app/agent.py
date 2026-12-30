@@ -31,8 +31,8 @@ server_params = StdioServerParameters(
 
 # Define the LLM model
 llm = ChatAnthropic(
-                model_name="claude-haiku-4-5",
-                temperature=0.2
+                model_name="claude-haiku-5-5",
+                max_tokens=16000,
             )
 
 
