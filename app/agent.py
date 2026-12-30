@@ -6,7 +6,7 @@ from mcp.client.stdio import stdio_client
 from langchain_mcp_adapters.tools import load_mcp_tools                 # load MCP tools from a MCP server
 from langchain_core.messages import HumanMessage, SystemMessage         # prompt to be sent to the LLM 
 # Load Open AI models from Langchain framework
-from langchain_ollama import ChatOllama                                 # our LLM model which in this case we'll used Ollama
+from langchain_anthropic import ChatAnthropic                            # our LLM model which in this case we'll used Ollama
 # Load LangGraph core components 
 from langgraph.graph import StateGraph, MessagesState, START            # our imports for States, MessagesState, and START for edges
 from langgraph.prebuilt import ToolNode, tools_condition                # tools_condition is a helper function to create conditions based on tool calls
@@ -30,9 +30,9 @@ server_params = StdioServerParameters(
 )
 
 # Define the LLM model
-llm = ChatOllama(
-                model="qwen3-vl:4b",
-                temperature=0.0
+llm = ChatAnthropic(
+                model_name="claude-haiku-4-5",
+                temperature=0.2
             )
 
 
