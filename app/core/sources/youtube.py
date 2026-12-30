@@ -1,3 +1,5 @@
+from urllib.parse import urlparse, parse_qs
+
 from youtube_transcript_api import YouTubeTranscriptApi, FetchedTranscript
 
 
@@ -22,6 +24,38 @@ def detect_source(url: str) -> str:
         raise ValueError(f"Unsupported source: {url}")
     
 
+def get_video_id(url: str) -> str:
+    '''
+    Get the video ID from a YouTube URL.
+    
+    Arguments:
+    url: str - The URL of the YouTube video
+    
+    Returns:
+    str - The video ID (e.g., "abc123" for "https://youtu.be/abc123?t=42")
+    '''
+    
+    # Without "https://", urlparse cannot tell the domain from the path
+    if "://" not in url:
+        url = "https://" + url
+    
+    parts = urlparse(url)
+    path = parts.path.strip("/").split("/")     # "/shorts/abc123" -> ["shorts", "abc123"]
+    video_id = ""
+    
+    if parts.netloc.endswith("youtu.be"):                               # youtu.be/ID
+        video_id = path[0]
+    elif path[0] == "watch":                                            # youtube.com/watch?v=ID
+        video_id = parse_qs(parts.query).get("v", [""])[0]
+    elif path[0] in ("shorts", "live", "embed") and len(path) > 1:      # youtube.com/shorts/ID
+        video_id = path[1]
+    
+    if not video_id:
+        raise ValueError(f"No video ID found in URL: {url}")
+    
+    return video_id
+
+
 def extract_youtube_content(url: str) -> FetchedTranscript:
     '''
     Extract the transcript of a YouTube video given its URL.
@@ -43,7 +77,7 @@ def extract_youtube_content(url: str) -> FetchedTranscript:
 
     # Extract the transcript based on the detected source. Currently only Youtube is supported, but this can be extended to other sources in the future.
     if source == "Youtube":
-        video_id = url.split(sep="v=")[-1]
+        video_id = get_video_id(url)
         result = ytt_api.fetch(video_id)
         return result
     else:
